@@ -168,7 +168,7 @@ document.querySelectorAll('.tool').forEach(b=>{
 svg.addEventListener('pointerdown',e=>{
  if(drag||e.target.closest('[data-id]'))return;
  let p=snap(point(e));
- if(tool==='select'){selected=null;render();return}
+ if(tool==='select'){selected=null;render();pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};svg.setPointerCapture(e.pointerId);e.preventDefault();return}
  if(tool==='point'){save();items.push({type:'point',a:p});render();return}
  if(tool==='text'){let text=prompt('Enter pattern label:','Pattern piece');if(text){save();items.push({type:'text',a:p,text});render()}return}
  if(!start){start=p;preview.innerHTML='';$('status').textContent='Click the second point to finish';}
