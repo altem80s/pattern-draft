@@ -131,7 +131,7 @@ function render(){
   else if(o.type==='rectangle')g.append(el('rect',{x:Math.min(o.a.x,o.b.x),y:Math.min(o.a.y,o.b.y),width:Math.abs(o.b.x-o.a.x),height:Math.abs(o.b.y-o.a.y),fill:'none',stroke:'#263746','stroke-width':2.4}));
   else if(o.type==='point')g.append(el('circle',{cx:o.a.x,cy:o.a.y,r:4,fill:'#2878d0',stroke:'white','stroke-width':1}));
   else if(o.type==='text'){let t=el('text',{x:o.a.x,y:o.a.y,fill:'#263746','font-size':16});t.textContent=o.text;g.append(t)}
-  if(i===selected){g.append(el('rect',{x:Math.min(o.a.x,o.b?.x??o.a.x)-6,y:Math.min(o.a.y,o.b?.y??o.a.y)-6,width:Math.abs((o.b?.x??o.a.x)-o.a.x)+12,height:Math.abs((o.b?.y??o.a.y)-o.a.y)+12,fill:'none',stroke:'#2878d0','stroke-dasharray':'4 3','stroke-width':1.2}))}
+  if(i===selected){let pts=o.type==='line'?[pointById(o.aId)?.a,pointById(o.bId)?.a]:o.type==='curve'?o.pointIds.map(id=>pointById(id)?.a):[o.a,o.b||o.a];pts=pts.filter(Boolean);if(pts.length){let xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);g.append(el('rect',{x:Math.min(...xs)-6,y:Math.min(...ys)-6,width:Math.max(...xs)-Math.min(...xs)+12,height:Math.max(...ys)-Math.min(...ys)+12,fill:'none',stroke:'#2878d0','stroke-dasharray':'4 3','stroke-width':1.2}))}}
   g.addEventListener('pointerdown',e=>{if(tool==='select'){e.stopPropagation();select(i);let p=point(e);drag={index:i,last:p};svg.setPointerCapture(e.pointerId)}});
   objects.append(g);
  });
@@ -142,7 +142,7 @@ function updateSelection(){
  const o=items[selected];$('emptySelection').hidden=!!o;$('selectionPanel').hidden=!o;
  if(!o)return;
  $('objectType').textContent=o.type[0].toUpperCase()+o.type.slice(1);
- const length=o.b?dist(o.a,o.b):null;
+ const pts=o.type==='line'?[pointById(o.aId)?.a,pointById(o.bId)?.a]:o.type==='curve'?o.pointIds.map(id=>pointById(id)?.a):[o.a,o.b];const length=pts.length>1&&pts.every(Boolean)?pts.slice(1).reduce((sum,p,i)=>sum+dist(pts[i],p),0):null;
  $('selectedMeasure').textContent=length===null?'Point':fmt(length)+' in';
  $('lengthInput').value=length===null?'':fmt(length);$('lengthInput').disabled=length===null;
  $('applyLength').disabled=length===null;
@@ -184,7 +184,7 @@ svg.addEventListener('pointerdown',e=>{
 });
 svg.addEventListener('pointermove',e=>{
  let p=snap(point(e));
- if(drag){let o=items[drag.index],dx=p.x-drag.last.x,dy=p.y-drag.last.y;o.a.x+=dx;o.a.y+=dy;if(o.b){o.b.x+=dx;o.b.y+=dy}drag.last=p;render();return}
+ if(drag){let o=items[drag.index],dx=p.x-drag.last.x,dy=p.y-drag.last.y;if(o.type==='line'){[o.aId,o.bId].forEach(id=>{let q=pointById(id);if(q){q.a.x+=dx;q.a.y+=dy}})}else if(o.type==='curve'){o.pointIds.forEach(id=>{let q=pointById(id);if(q){q.a.x+=dx;q.a.y+=dy}})}else{o.a.x+=dx;o.a.y+=dy;if(o.b){o.b.x+=dx;o.b.y+=dy}}drag.last=p;render();return}
  if(start){preview.innerHTML='';let shape;
  if(tool==='rectangle')shape=el('rect',{x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),width:Math.abs(p.x-start.x),height:Math.abs(p.y-start.y),fill:'none',stroke:'#2878d0','stroke-dasharray':'5 4','stroke-width':2});
  else shape=el('line',{x1:start.x,y1:start.y,x2:p.x,y2:p.y,stroke:'#2878d0','stroke-dasharray':'5 4','stroke-width':2});
