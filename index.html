@@ -51,13 +51,13 @@ kbd{background:#f0f2f5;border:1px solid #dfe3e8;border-radius:4px;padding:1px 4p
   </div>
   <div class="workspace">
    <div class="canvas-wrap">
-    <svg id="board" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <svg id="board" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg">
      <defs>
       <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#edf0f3" stroke-width="1"/></pattern>
       <pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#minor)"/><path d="M100 0H0V100" fill="none" stroke="#d7dde5" stroke-width="1.2"/></pattern>
      </defs>
-     <rect width="1200" height="800" fill="#fff"/>
-     <rect id="gridRect" width="1200" height="800" fill="url(#major)"/>
+     <rect width="700" height="700" fill="#fff"/>
+     <rect id="gridRect" width="700" height="700" fill="url(#major)"/>
      <g id="rulers" pointer-events="none"></g>
      <g id="objects"></g>
      <g id="preview"></g>
@@ -103,7 +103,7 @@ kbd{background:#f0f2f5;border:1px solid #dfe3e8;border-radius:4px;padding:1px 4p
 const svg=document.getElementById('board'), objects=document.getElementById('objects'), preview=document.getElementById('preview'), rulers=document.getElementById('rulers');
 const NS='http://www.w3.org/2000/svg', SCALE=10;
 let tool='select',start=null,curvePoints=[],selected=null,items=[],history=[],zoom=1,drag=null,nextPointId=1;
-let view={x:0,y:0,w:1200,h:800};
+let view={x:0,y:0,w:700,h:700};
 const $=id=>document.getElementById(id);
 function el(tag,attrs={}){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
 function point(evt){let p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;let q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y}}
@@ -149,19 +149,19 @@ function updateSelection(){
 }
 function drawRulers(){
  rulers.innerHTML='';
- const sx=view.w/1200, sy=view.h/800, left=view.x, top=view.y;
+ const sx=view.w/700, sy=view.h/700, left=view.x, top=view.y;
  const bandX=20*sx, bandY=20*sy;
  rulers.append(el('rect',{x:left,y:top,width:view.w,height:bandY,fill:'#f8fafc',stroke:'#dce2e9','stroke-width':sx}));
  rulers.append(el('rect',{x:left,y:top+bandY,width:bandX,height:view.h-bandY,fill:'#f8fafc',stroke:'#dce2e9','stroke-width':sx}));
  const firstX=Math.floor((left+bandX)/SCALE), lastX=Math.ceil((left+view.w)/SCALE);
  for(let inch=firstX;inch<=lastX;inch++){
-  const x=inch*SCALE, major=inch%5===0;
+  const x=inch*SCALE, major=true;
   rulers.append(el('line',{x1:x,y1:top+bandY,x2:x,y2:top+(major?8:14)*sy,stroke:'#687482','stroke-width':sx}));
   if(major){let t=el('text',{x:x+2*sx,y:top+9*sy,fill:'#65717e','font-size':9*sy});t.textContent=inch;rulers.append(t)}
  }
  const firstY=Math.floor((top+bandY)/SCALE), lastY=Math.ceil((top+view.h)/SCALE);
  for(let inch=firstY;inch<=lastY;inch++){
-  const y=inch*SCALE,major=inch%5===0;
+  const y=inch*SCALE,major=true;
   rulers.append(el('line',{x1:left+bandX,y1:y,x2:left+(major?8:14)*sx,y2:y,stroke:'#687482','stroke-width':sx}));
   if(major){let t=el('text',{x:left+7*sx,y:y-2*sy,fill:'#65717e','font-size':9*sy,'text-anchor':'middle',transform:`rotate(-90 ${left+7*sx} ${y-2*sy})`});t.textContent=inch;rulers.append(t)}
  }
@@ -207,22 +207,22 @@ $('gridSpacing').onchange=()=>{let v=Number($('gridSpacing').value)*SCALE;$('gri
 $('snap').onchange=()=>toast($('snap').checked?'Snap enabled':'Snap disabled');
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
 function clampView(){
- view.w=Math.min(1200,Math.max(240,view.w));view.h=view.w*800/1200;
- view.x=Math.max(0,Math.min(1200-view.w,view.x));view.y=Math.max(0,Math.min(800-view.h,view.y));
+ view.w=Math.min(700,Math.max(140,view.w));view.h=view.w;
+ view.x=Math.max(0,Math.min(700-view.w,view.x));view.y=Math.max(0,Math.min(700-view.h,view.y));
 }
-function applyView(){clampView();svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);zoom=1200/view.w;$('zoomLabel').textContent=Math.round(zoom*100)+'%';drawRulers()}
+function applyView(){clampView();svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);zoom=700/view.w;$('zoomLabel').textContent=Math.round(zoom*100)+'%';drawRulers()}
 function zoomAt(clientX,clientY,factor){
  const rect=svg.getBoundingClientRect();
  const rx=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
  const ry=Math.max(0,Math.min(1,(clientY-rect.top)/rect.height));
  const wx=view.x+rx*view.w, wy=view.y+ry*view.h;
- const nw=Math.max(240,Math.min(3600,view.w*factor)), nh=nw*800/1200;
+ const nw=Math.max(140,Math.min(700,view.w*factor)), nh=nw;
  view={x:wx-rx*nw,y:wy-ry*nh,w:nw,h:nh};applyView();
 }
 function zoomCenter(factor){const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,factor)}
 $('zoomIn').onclick=()=>zoomCenter(1/1.2);
 $('zoomOut').onclick=()=>zoomCenter(1.2);
-$('fitBtn').onclick=()=>{view={x:0,y:0,w:1200,h:800};applyView()};
+$('fitBtn').onclick=()=>{view={x:0,y:0,w:700,h:700};applyView()};
 const wheelSurface=document.querySelector('.canvas-wrap');
 wheelSurface.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1/1.15:1.15)},{passive:false});
 let pan=null;
@@ -231,7 +231,7 @@ svg.addEventListener('pointermove',e=>{if(pan){const r=svg.getBoundingClientRect
 svg.addEventListener('pointerup',()=>{pan=null});
 svg.addEventListener('pointercancel',()=>{pan=null});
 $('printBtn').onclick=()=>{let paper=$('paper').value;let size=paper==='letter'?'letter':paper==='a4'?'A4':'A0';let style=document.createElement('style');style.id='printSize';style.textContent=`@media print{@page{size:${size};margin:0.25in}#board{width:100%!important;height:auto!important}}`;document.head.append(style);window.print();setTimeout(()=>style.remove(),1000)};
-$('exportSvg').onclick=()=>{let clone=svg.cloneNode(true);clone.setAttribute('xmlns',NS);clone.setAttribute('width','1200');clone.setAttribute('height','800');let data=new XMLSerializer().serializeToString(clone);let blob=new Blob([data],{type:'image/svg+xml'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='easydraft-pattern.svg';a.click();URL.revokeObjectURL(a.href)};
+$('exportSvg').onclick=()=>{let clone=svg.cloneNode(true);clone.setAttribute('xmlns',NS);clone.setAttribute('width','700');clone.setAttribute('height','700');let data=new XMLSerializer().serializeToString(clone);let blob=new Blob([data],{type:'image/svg+xml'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='easydraft-pattern.svg';a.click();URL.revokeObjectURL(a.href)};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){$('undoBtn').click()}if(e.key==='Escape'){start=null;curvePoints=[];preview.innerHTML=''}if(e.key==='Enter'&&tool==='curve'&&curvePoints.length>=2){save();items.push({type:'curve',pointIds:[...curvePoints]});curvePoints=[];preview.innerHTML='';render();$('status').textContent='Smooth curve added'}});
 drawRulers();render();
 })();
