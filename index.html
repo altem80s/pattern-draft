@@ -46,7 +46,7 @@ kbd{background:#f0f2f5;border:1px solid #dfe3e8;border-radius:4px;padding:1px 4p
   <div class="topbar">
    <button id="zoomOut">−</button><span id="zoomLabel" class="muted">100%</span><button id="zoomIn">+</button>
    <button id="fitBtn">Fit</button>
-   <span class="hint">Click to draw · Esc cancels · Ctrl+Z undo</span>
+   <span class="hint">Scroll to zoom · Middle-click drag to pan · Click to draw · Ctrl+Z undo</span>
   </div>
   <div class="workspace">
    <div class="canvas-wrap">
@@ -101,7 +101,7 @@ kbd{background:#f0f2f5;border:1px solid #dfe3e8;border-radius:4px;padding:1px 4p
 (()=>{
 const svg=document.getElementById('board'), objects=document.getElementById('objects'), preview=document.getElementById('preview'), rulers=document.getElementById('rulers');
 const NS='http://www.w3.org/2000/svg', SCALE=10;
-let tool='select',start=null,selected=null,items=[],history=[],zoom=1,drag=null;
+let tool='select',start=null,selected=null,items=[],history=[],zoom=1,drag=null;\nlet view={x:0,y:0,w:1200,h:800};
 const $=id=>document.getElementById(id);
 function el(tag,attrs={}){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
 function point(evt){let p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;let q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y}}
