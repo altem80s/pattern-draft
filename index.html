@@ -53,8 +53,8 @@ kbd{background:#f0f2f5;border:1px solid #dfe3e8;border-radius:4px;padding:1px 4p
    <div class="canvas-wrap">
     <svg id="board" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg">
      <defs>
-      <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#edf0f3" stroke-width="1"/></pattern>
-      <pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#minor)"/><path d="M100 0H0V100" fill="none" stroke="#d7dde5" stroke-width="1.2"/></pattern>
+      <pattern id="minor" width="2.5" height="2.5" patternUnits="userSpaceOnUse"><path d="M2.5 0H0V2.5" fill="none" stroke="#edf0f3" stroke-width=".7"/></pattern>
+      <pattern id="major" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="url(#minor)"/><path d="M10 0H0V10" fill="none" stroke="#d7dde5" stroke-width="1.2"/></pattern>
      </defs>
      <rect width="700" height="700" fill="#fff"/>
      <rect id="gridRect" width="700" height="700" fill="url(#major)"/>
@@ -81,7 +81,7 @@ kbd{background:#f0f2f5;border:1px solid #dfe3e8;border-radius:4px;padding:1px 4p
   <div class="section">
    <h3>Canvas settings</h3>
    <label>Grid spacing</label>
-   <select id="gridSpacing"><option value="0.125">⅛ inch</option><option value="0.25" selected>¼ inch</option><option value="0.5">½ inch</option><option value="1">1 inch</option></select>
+   <select id="gridSpacing" disabled><option value="0.25" selected>¼ inch (fixed)</option></select>
    <label>Snap to grid</label><div class="check"><input type="checkbox" id="snap" checked><span>Snap drawing points to grid</span></div>
    <label>Units</label><select disabled><option>Inches</option></select>
    <div class="muted">The drawing scale is 10 screen units per inch at 100% zoom. Rulers and dimensions use real inches.</div>
@@ -205,7 +205,7 @@ $('applyLength').addEventListener('click',()=>{
 $('deleteSelected').onclick=()=>{if(selected===null)return;save();items.splice(selected,1);selected=null;render()};
 $('undoBtn').onclick=()=>{if(!history.length){toast('Nothing to undo');return}items=JSON.parse(history.pop());selected=null;render()};
 $('clearBtn').onclick=()=>{if(items.length&&confirm('Clear the entire drawing?')){save();items=[];selected=null;render()}};
-$('gridSpacing').onchange=()=>{let v=Number($('gridSpacing').value)*SCALE;$('gridRect').setAttribute('fill',`url(#major)`);let pattern=document.querySelector('#minor');pattern.setAttribute('width',v);pattern.setAttribute('height',v);pattern.firstElementChild.setAttribute('d',`M${v} 0H0V${v}`);let major=pattern.parentElement.querySelector('#major');major.setAttribute('width',v*4);major.setAttribute('height',v*4);major.firstElementChild.setAttribute('width',v*4);major.firstElementChild.setAttribute('height',v*4);major.lastElementChild.setAttribute('d',`M${v*4} 0H0V${v*4}`)};
+
 $('snap').onchange=()=>toast($('snap').checked?'Snap enabled':'Snap disabled');
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
 function clampView(){
