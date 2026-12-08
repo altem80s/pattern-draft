@@ -129,7 +129,7 @@ function render(){
    }
   }else if(o.type==='curve'){let pts=o.pointIds.map(id=>pointById(id)?.a).filter(Boolean);g.append(el('path',{d:curvePath(pts),fill:'none',stroke:'#263746','stroke-width':2.4,'stroke-linecap':'round'}))}
   else if(o.type==='rectangle')g.append(el('rect',{x:Math.min(o.a.x,o.b.x),y:Math.min(o.a.y,o.b.y),width:Math.abs(o.b.x-o.a.x),height:Math.abs(o.b.y-o.a.y),fill:'none',stroke:'#263746','stroke-width':2.4}));
-  else if(o.type==='point')g.append(el('circle',{cx:o.a.x,cy:o.a.y,r:4,fill:'#2878d0',stroke:'white','stroke-width':1}));
+  else if(o.type==='point')g.append(el('circle',{cx:o.a.x,cy:o.a.y,r:1.6,fill:'#2878d0',stroke:'white','stroke-width':0.7,'vector-effect':'non-scaling-stroke'}));
   else if(o.type==='text'){let t=el('text',{x:o.a.x,y:o.a.y,fill:'#263746','font-size':16});t.textContent=o.text;g.append(t)}
   if(i===selected){let pts=o.type==='line'?[pointById(o.aId)?.a,pointById(o.bId)?.a]:o.type==='curve'?o.pointIds.map(id=>pointById(id)?.a):[o.a,o.b||o.a];pts=pts.filter(Boolean);if(pts.length){let xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);g.append(el('rect',{x:Math.min(...xs)-6,y:Math.min(...ys)-6,width:Math.max(...xs)-Math.min(...xs)+12,height:Math.max(...ys)-Math.min(...ys)+12,fill:'none',stroke:'#2878d0','stroke-dasharray':'4 3','stroke-width':1.2}))}}
   g.addEventListener('pointerdown',e=>{if(tool==='select'){e.stopPropagation();select(i);let p=point(e);drag={index:i,last:p};svg.setPointerCapture(e.pointerId)}});
