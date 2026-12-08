@@ -172,7 +172,7 @@ document.querySelectorAll('.tool').forEach(b=>{
  b.addEventListener('click',e=>{e.preventDefault();setTool(b.dataset.tool)});
 });
 svg.addEventListener('pointerdown',e=>{
- if(drag||e.target.closest('[data-id]'))return;
+ if(drag||(e.target.closest('[data-id]')&&tool!=='line'&&tool!=='curve'))return;
  let p=snap(point(e));
  if(tool==='select'){selected=null;render();pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};svg.setPointerCapture(e.pointerId);e.preventDefault();return}
  if(tool==='point'){save();items.push({type:'point',id:nextPointId++,a:p});render();return}
