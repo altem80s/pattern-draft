@@ -150,6 +150,8 @@ function updateSelection(){
 function drawRulers(){
  rulers.innerHTML='';
  const sx=view.w/700, sy=view.h/700, left=view.x, top=view.y;
+ const pixelsPerInch=SCALE*svg.getBoundingClientRect().width/view.w;
+ const labelEvery=pixelsPerInch>=32?1:pixelsPerInch>=13?5:10;
  const bandX=20*sx, bandY=20*sy;
  rulers.append(el('rect',{x:left,y:top,width:view.w,height:bandY,fill:'#f8fafc',stroke:'#dce2e9','stroke-width':sx}));
  rulers.append(el('rect',{x:left,y:top+bandY,width:bandX,height:view.h-bandY,fill:'#f8fafc',stroke:'#dce2e9','stroke-width':sx}));
@@ -157,13 +159,13 @@ function drawRulers(){
  for(let inch=firstX;inch<=lastX;inch++){
   const x=inch*SCALE, major=true;
   rulers.append(el('line',{x1:x,y1:top+bandY,x2:x,y2:top+(major?8:14)*sy,stroke:'#687482','stroke-width':sx}));
-  if(major){let t=el('text',{x:x+2*sx,y:top+9*sy,fill:'#65717e','font-size':9*sy});t.textContent=inch;rulers.append(t)}
+  if(major&&inch%labelEvery===0){let t=el('text',{x:x+2*sx,y:top+9*sy,fill:'#65717e','font-size':9*sy});t.textContent=inch;rulers.append(t)}
  }
  const firstY=Math.floor((top+bandY)/SCALE), lastY=Math.ceil((top+view.h)/SCALE);
  for(let inch=firstY;inch<=lastY;inch++){
   const y=inch*SCALE,major=true;
   rulers.append(el('line',{x1:left+bandX,y1:y,x2:left+(major?8:14)*sx,y2:y,stroke:'#687482','stroke-width':sx}));
-  if(major){let t=el('text',{x:left+7*sx,y:y-2*sy,fill:'#65717e','font-size':9*sy,'text-anchor':'middle',transform:`rotate(-90 ${left+7*sx} ${y-2*sy})`});t.textContent=inch;rulers.append(t)}
+  if(major&&inch%labelEvery===0){let t=el('text',{x:left+7*sx,y:y-2*sy,fill:'#65717e','font-size':9*sy,'text-anchor':'middle',transform:`rotate(-90 ${left+7*sx} ${y-2*sy})`});t.textContent=inch;rulers.append(t)}
  }
 }
 function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));svg.style.cursor=t==='select'?'default':'crosshair';start=null;curvePoints=[];preview.innerHTML='';$('status').textContent=t==='line'?'Click two existing Points to connect them':t==='curve'?'Click existing Points along the curve; double-click to finish':'Tool: '+t+' selected'}
