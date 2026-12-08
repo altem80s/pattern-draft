@@ -206,7 +206,11 @@ $('clearBtn').onclick=()=>{if(items.length&&confirm('Clear the entire drawing?')
 $('gridSpacing').onchange=()=>{let v=Number($('gridSpacing').value)*SCALE;$('gridRect').setAttribute('fill',`url(#major)`);let pattern=document.querySelector('#minor');pattern.setAttribute('width',v);pattern.setAttribute('height',v);pattern.firstElementChild.setAttribute('d',`M${v} 0H0V${v}`);let major=pattern.parentElement.querySelector('#major');major.setAttribute('width',v*4);major.setAttribute('height',v*4);major.firstElementChild.setAttribute('width',v*4);major.firstElementChild.setAttribute('height',v*4);major.lastElementChild.setAttribute('d',`M${v*4} 0H0V${v*4}`)};
 $('snap').onchange=()=>toast($('snap').checked?'Snap enabled':'Snap disabled');
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
-function applyView(){svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);zoom=1200/view.w;$('zoomLabel').textContent=Math.round(zoom*100)+'%';drawRulers()}
+function clampView(){
+ view.w=Math.min(1200,Math.max(240,view.w));view.h=view.w*800/1200;
+ view.x=Math.max(0,Math.min(1200-view.w,view.x));view.y=Math.max(0,Math.min(800-view.h,view.y));
+}
+function applyView(){clampView();svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);zoom=1200/view.w;$('zoomLabel').textContent=Math.round(zoom*100)+'%';drawRulers()}
 function zoomAt(clientX,clientY,factor){
  const rect=svg.getBoundingClientRect();
  const rx=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
